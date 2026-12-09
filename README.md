@@ -18,9 +18,12 @@ identical to the original.
 - **Intense** — also flattens control flow and encrypts/rotates the string array.
 - **Nouns** — everything above, turned up as far as it goes.
 
-## Using it
+## Running it
 
-Just Go To: https://killadabest.github.io/JS-Obfucator/
+No install, no build, no server. Just open `index.html` in a browser.
 
 Developer: Killa (Saftoiu David)
-Side Developer: Claude (Anthropic.)
+
+## License
+
+MIT License — Copyright © 2026 Saftoiu David (Killa). See [LICENSE](LICENSE).
