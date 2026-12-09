@@ -23,3 +23,4 @@ identical to the original.
 Just Go To: 
 
 Developer: Killa (Saftoiu David)
+Side Developer: Claude (Anthropic.)
