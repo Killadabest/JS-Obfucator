@@ -20,7 +20,7 @@ identical to the original.
 
 ## Using it
 
-Just Go To: 
+Just Go To: https://killadabest.github.io/JS-Obfucator/
 
 Developer: Killa (Saftoiu David)
 Side Developer: Claude (Anthropic.)
