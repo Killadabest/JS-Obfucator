@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nebulock — JavaScript Obfuscator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5' fill='%2315121f' stroke='%238b5cf6' stroke-width='3'/%3E%3Ccircle cx='32' cy='27' r='9' fill='none' stroke='%23a78bfa' stroke-width='3.5'/%3E%3Cpath d='M32 33 L32 46 M26 46 L38 46' stroke='%23a78bfa' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='27' r='2.6' fill='%23a78bfa'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/codemirror.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="topnav">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#15121f" stroke="#8b5cf6" stroke-width="3"/>
+          <circle cx="32" cy="27" r="9" fill="none" stroke="#a78bfa" stroke-width="3.5"/>
+          <path d="M32 33 L32 46 M26 46 L38 46" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="27" r="2.6" fill="#a78bfa"/>
+        </svg>
+        <span class="logo-wordmark">Nebulock</span>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="obfuscator">Obfuscator</button>
+        <button class="nav-tab" data-tab="about">About</button>
+        <button class="nav-tab" data-tab="settings">Settings</button>
+      </div>
+    </nav>
+
+    <main class="page">
+      <!-- Obfuscator page -->
+      <section id="tab-obfuscator" class="tab-panel obfuscator-page">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="level-selector" role="tablist" aria-label="Obfuscation level">
+              <button class="level-option" data-level="simple">Simple</button>
+              <button class="level-option" data-level="difficult">Difficult</button>
+              <button class="level-option" data-level="intense">Intense</button>
+              <button class="level-option" data-level="nouns">Nouns</button>
+            </div>
+            <button class="btn btn-primary" id="btn-obfuscate">Obfuscate</button>
+            <div class="mobile-switch">
+              <button class="btn btn-sm" id="btn-mobile-input">Input</button>
+              <button class="btn btn-sm" id="btn-mobile-output">Output</button>
+            </div>
+          </div>
+          <button class="btn" id="btn-reset">Reset</button>
+        </div>
+
+        <details class="advanced-settings">
+          <summary>
+            Advanced settings
+            <span class="muted-hint">optional, auto-set by level</span>
+          </summary>
+          <div class="advanced-grid">
+            <div class="toggle-row">
+              <div>
+                Identifier renaming
+                <span class="hint">Rename local variables &amp; params</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-rename" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                String transformation
+                <span class="hint" id="opt-string-hint">—</span>
+              </div>
+              <select id="opt-string">
+                <option value="none">None</option>
+                <option value="escape">Escape</option>
+                <option value="array">Array</option>
+                <option value="array-rotate">Array + rotate</option>
+              </select>
+            </div>
+            <div class="toggle-row">
+              <div>
+                Control-flow transformation
+                <span class="hint">Flattens straight-line blocks</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-flatten" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                Dead-code injection
+                <span class="hint">Adds unreachable decoy branches</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-deadcode" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                Compact output
+                <span class="hint">Strips extra whitespace</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-compact" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div class="panels">
+          <div class="panel mobile-active" id="panel-input">
+            <div class="panel-header">
+              <span class="title" id="input-title">Input</span>
+              <div class="panel-actions">
+                <input type="file" id="file-upload" accept=".js" style="display:none" />
+                <button class="btn btn-sm" id="btn-upload">Upload .js</button>
+                <button class="btn btn-sm" id="btn-sample">Sample</button>
+                <button class="btn btn-sm" id="btn-clear-input">Clear</button>
+              </div>
+            </div>
+            <div class="panel-body" id="input-editor-wrap">
+              <div class="editor-empty-state" id="input-empty">Paste JavaScript, or upload a .js file</div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-output">
+            <div class="panel-header">
+              <span class="title">Output</span>
+              <div class="panel-actions">
+                <span class="size-chip" id="size-chip" style="display:none"></span>
+                <button class="btn btn-sm" id="btn-copy" disabled>Copy</button>
+                <button class="btn btn-sm" id="btn-download" disabled>Download</button>
+                <button class="btn btn-sm" id="btn-clear-output" disabled>Clear</button>
+              </div>
+            </div>
+            <div class="panel-body" id="output-editor-wrap">
+              <div class="editor-empty-state" id="output-empty">Obfuscated code will appear here</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About page -->
+      <section id="tab-about" class="tab-panel about-page" hidden>
+        <div class="about-hero">
+          <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#15121f" stroke="#8b5cf6" stroke-width="3"/>
+            <circle cx="32" cy="27" r="9" fill="none" stroke="#a78bfa" stroke-width="3.5"/>
+            <path d="M32 33 L32 46 M26 46 L38 46" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="32" cy="27" r="2.6" fill="#a78bfa"/>
+          </svg>
+          <div>
+            <h1>Nebulock</h1>
+            <p>A focused JavaScript obfuscation tool.</p>
+          </div>
+        </div>
+
+        <p>
+          Nebulock parses your JavaScript into a syntax tree, applies a configurable pipeline of
+          syntax-aware transformations, and regenerates valid, working source — not a regex trick,
+          and not a plain minifier. Pick a strength, paste your code, and get an obfuscated version
+          back in seconds.
+        </p>
+
+        <div class="card">
+          <h2>Supported language</h2>
+          <p style="margin:0">JavaScript (ES2020+), including classes, async/await, destructuring, generators, and modules.</p>
+        </div>
+
+        <div class="card">
+          <h2>Obfuscation levels</h2>
+          <div class="level-list">
+            <div class="level-item"><strong>Simple</strong><span>Identifier renaming and string escaping — light, fast protection against casual reading.</span></div>
+            <div class="level-item"><strong>Difficult</strong><span>Adds string-array extraction and decoy dead-code branches on top of Simple.</span></div>
+            <div class="level-item"><strong>Intense</strong><span>Adds control-flow flattening and a self-decoding, rotated string table.</span></div>
+            <div class="level-item"><strong>Nouns</strong><span>Every technique at maximum strength, layered with an extra string cipher pass.</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Developer</h2>
+          <div class="kv-row"><span>Developer</span><span>Killa</span></div>
+          <div class="kv-row"><span>Real name</span><span>Saftoiu David</span></div>
+        </div>
+      </section>
+
+      <!-- Settings page -->
+      <section id="tab-settings" class="tab-panel settings-page" hidden>
+        <div class="about-hero"><h1 style="font-size:22px;margin:0">Settings</h1></div>
+        <div class="card">
+          <h2>Preferences</h2>
+
+          <div class="settings-row">
+            <div><label>Default obfuscation level</label><span class="hint">Used when you open Nebulock</span></div>
+            <div class="settings-control">
+              <select id="set-default-level">
+                <option value="simple">Simple</option>
+                <option value="difficult">Difficult</option>
+                <option value="intense">Intense</option>
+                <option value="nouns">Nouns</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div><label>Editor font size</label><span class="hint" id="set-fontsize-label">14px</span></div>
+            <div class="settings-control">
+              <input type="range" id="set-fontsize" min="11" max="20" value="14" />
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div><label>Default output filename</label><span class="hint">Used for downloads</span></div>
+            <div class="settings-control">
+              <input type="text" id="set-filename" value="obfuscated.js" />
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div><label>Automatically copy output</label><span class="hint">Copy to clipboard right after obfuscating</span></div>
+            <label class="switch">
+              <input type="checkbox" id="set-autocopy" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <button class="btn" id="btn-reset-settings">Reset to defaults</button>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="vendor/babel.min.js"></script>
+  <script src="vendor/codemirror.js"></script>
+  <script src="vendor/javascript-mode.js"></script>
+  <script src="engine.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
