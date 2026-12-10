@@ -255,7 +255,7 @@
   }
 
   async function animateStringTransforms(source) {
-    var matches = source.match(/(['"`])(?:\\.|(?!\\1).)*?\\1/g) || [];
+    var matches = source.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g) || [];
     var strings = matches.slice(0, 8);
     if (!strings.length) {
       await typeLog('No string literals found — continuing with syntax transforms');
