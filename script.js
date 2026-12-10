@@ -261,6 +261,47 @@
   var btnDownload = document.getElementById('btn-download');
   var btnClearOutput = document.getElementById('btn-clear-output');
   var sizeChip = document.getElementById('size-chip');
+  var logBackdrop = document.getElementById('log-backdrop');
+  var logConsole = document.getElementById('log-console');
+  var logStatus = document.getElementById('log-status');
+  var logProgress = document.getElementById('log-progress-bar');
+
+  function typeLog(message, delay) {
+    return new Promise(function (resolve) {
+      var line = document.createElement('div');
+      line.className = 'log-line';
+      logConsole.appendChild(line);
+      var i = 0;
+      var timer = setInterval(function () {
+        line.textContent = message.slice(0, ++i);
+        logConsole.scrollTop = logConsole.scrollHeight;
+        if (i >= message.length) { clearInterval(timer); setTimeout(resolve, delay || 80); }
+      }, 12);
+    });
+  }
+
+  async function runLog(source) {
+    document.body.classList.add('log-open');
+    logBackdrop.hidden = false;
+    logConsole.textContent = '';
+    logProgress.style.width = '8%';
+    logStatus.textContent = 'Running';
+    await typeLog('Reading ' + source.length + ' characters');
+    logProgress.style.width = '24%';
+    await typeLog('Parsing JavaScript syntax tree');
+    logProgress.style.width = '42%';
+    await typeLog('Renaming identifiers and protecting strings');
+    logProgress.style.width = '64%';
+    await typeLog('Injecting selected transformations');
+    logProgress.style.width = '82%';
+  }
+
+  function finishLog(success) {
+    logStatus.textContent = success ? 'Complete' : 'Failed';
+    logStatus.style.color = success ? 'var(--success)' : 'var(--error)';
+    logProgress.style.width = success ? '100%' : '0%';
+    setTimeout(function () { logBackdrop.hidden = true; document.body.classList.remove('log-open'); }, 650);
+  }
 
   function setProcessing(isProcessing) {
     btnObfuscate.disabled = isProcessing;
@@ -280,7 +321,7 @@
 
     // Yield to the event loop so the "Obfuscating…" state actually paints
     // before the (synchronous, potentially heavy) transform runs.
-    setTimeout(function () {
+    runLog(source).then(function () { setTimeout(function () {
       try {
         var result = Engine.obfuscate(source, options);
         outputEditor.setValue(result.code);
@@ -294,6 +335,8 @@
         btnDownload.disabled = false;
         btnClearOutput.disabled = false;
         toast('Obfuscation complete.');
+        typeLog('Generated protected output successfully');
+        finishLog(true);
         if (settings.autoCopy && navigator.clipboard) {
           navigator.clipboard.writeText(result.code).then(function () {
             toast('Output copied to clipboard.');
@@ -303,12 +346,14 @@
       } catch (err) {
         var message = (err && err.name === 'ObfuscationError') ? err.message : 'Something went wrong while obfuscating.';
         toast(message, 'error');
+        typeLog(message);
+        finishLog(false);
       } finally {
         outputEmptyText = 'Obfuscated code will appear here';
         toggleEmptyState(outputEditor, 'output-editor-wrap', outputEmptyText);
         setProcessing(false);
       }
-    }, 20);
+    }, 20); });
   }
 
   btnObfuscate.addEventListener('click', handleObfuscate);
@@ -401,3 +446,4 @@
 
   reflectSettingsToUI();
 })();
+
