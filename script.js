@@ -2,10 +2,6 @@
   'use strict';
 
   var Engine = window.NebulockEngine;
-
-  // --------------------------------------------------------------------
-  // Settings persistence
-  // --------------------------------------------------------------------
   var DEFAULT_SETTINGS = {
     defaultLevel: 'difficult',
     fontSize: 14,
@@ -29,15 +25,10 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch (e) {
-      // Storage unavailable (private browsing, quota) — fail silently.
     }
   }
 
   var settings = loadSettings();
-
-  // --------------------------------------------------------------------
-  // Toasts
-  // --------------------------------------------------------------------
   var toastStack = document.getElementById('toast-stack');
   function toast(message, kind) {
     var el = document.createElement('div');
@@ -48,10 +39,6 @@
       el.remove();
     }, 3200);
   }
-
-  // --------------------------------------------------------------------
-  // Tabs
-  // --------------------------------------------------------------------
   var navTabs = document.querySelectorAll('.nav-tab');
   var panels = {
     obfuscator: document.getElementById('tab-obfuscator'),
@@ -70,10 +57,6 @@
       }
     });
   });
-
-  // --------------------------------------------------------------------
-  // CodeMirror editors
-  // --------------------------------------------------------------------
   document.getElementById('input-empty').remove();
   document.getElementById('output-empty').remove();
 
@@ -123,10 +106,6 @@
   });
   toggleEmptyState(inputEditor, 'input-editor-wrap', 'Paste JavaScript, or upload a .js file');
   toggleEmptyState(outputEditor, 'output-editor-wrap', outputEmptyText);
-
-  // --------------------------------------------------------------------
-  // Level selector + advanced settings (obfuscation options)
-  // --------------------------------------------------------------------
   var currentLevel = Engine.LEVEL_PRESETS[settings.defaultLevel] ? settings.defaultLevel : 'difficult';
   var options = Object.assign({}, Engine.LEVEL_PRESETS[currentLevel]);
 
@@ -178,10 +157,6 @@
   optCompact.addEventListener('change', function () { options.compact = optCompact.checked; });
 
   setLevel(currentLevel);
-
-  // --------------------------------------------------------------------
-  // Mobile input/output switch
-  // --------------------------------------------------------------------
   var panelInput = document.getElementById('panel-input');
   var panelOutput = document.getElementById('panel-output');
   var btnMobileInput = document.getElementById('btn-mobile-input');
@@ -198,10 +173,6 @@
   btnMobileInput.addEventListener('click', function () { showMobilePane('input'); });
   btnMobileOutput.addEventListener('click', function () { showMobilePane('output'); });
   showMobilePane('input');
-
-  // --------------------------------------------------------------------
-  // Upload / sample / clear
-  // --------------------------------------------------------------------
   var fileInput = document.getElementById('file-upload');
   var inputTitle = document.getElementById('input-title');
   var currentFilename = null;
@@ -252,10 +223,6 @@
     currentFilename = null;
     inputTitle.textContent = 'Input';
   });
-
-  // --------------------------------------------------------------------
-  // Obfuscate / copy / download / clear output / reset
-  // --------------------------------------------------------------------
   var btnObfuscate = document.getElementById('btn-obfuscate');
   var btnCopy = document.getElementById('btn-copy');
   var btnDownload = document.getElementById('btn-download');
@@ -318,9 +285,6 @@
     outputEmptyText = 'Processing…';
     outputEditor.setValue('');
     sizeChip.style.display = 'none';
-
-    // Yield to the event loop so the "Obfuscating…" state actually paints
-    // before the (synchronous, potentially heavy) transform runs.
     runLog(source).then(function () { setTimeout(function () {
       try {
         var result = Engine.obfuscate(source, options);
@@ -400,10 +364,6 @@
     btnDownload.disabled = true;
     btnClearOutput.disabled = true;
   });
-
-  // --------------------------------------------------------------------
-  // Settings page
-  // --------------------------------------------------------------------
   var setDefaultLevel = document.getElementById('set-default-level');
   var setFontSize = document.getElementById('set-fontsize');
   var setFontSizeLabel = document.getElementById('set-fontsize-label');
