@@ -1,7 +1,4 @@
-/* Nebulock obfuscation engine — plain JS, no build step.
- * Relies on window.Babel (from vendor/babel.min.js, i.e. @babel/standalone)
- * for parsing, scope-aware traversal, and code generation.
- */
+
 (function (global) {
   'use strict';
 
@@ -10,10 +7,6 @@
   var traverse = B.packages.traverse.default;
   var generate = B.packages.generator.default;
   var t = B.packages.types;
-
-  // ---------------------------------------------------------------------
-  // Name generator: short, collision-free, hex-style identifiers.
-  // ---------------------------------------------------------------------
   function createNameGenerator(reserved) {
     reserved = reserved || new Set();
     var counter = 0;
@@ -34,10 +27,6 @@
   function randomInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
-
-  // ---------------------------------------------------------------------
-  // Pass: scope-aware identifier renaming
-  // ---------------------------------------------------------------------
   var RESERVED_NAMES = new Set([
     'this', 'arguments', 'super', 'exports', 'module', 'require',
     'window', 'document', 'console', 'global', 'globalThis', 'process',
@@ -73,28 +62,16 @@
         Object.keys(bindings).forEach(function (name) {
           var binding = bindings[name];
           if (shouldSkipBinding(name, binding)) return;
-          // A class declaration/expression registers its name in two
-          // places: the enclosing scope, and the class's own self-reference
-          // scope. Both point at the same identifier node, so once the
-          // first pass renames it, the second would see the *new* name
-          // (possibly under a stale dictionary key) and rename it again,
-          // leaving external references pointing at a stale name. Checking
-          // the binding's *live* identifier name (not just the dict key)
-          // against our own generated names avoids that double-rename.
           var liveName = binding.identifier && binding.identifier.name;
           if (liveName && used.has(liveName)) return;
           var newName = genName();
           try {
             path.scope.rename(name, newName);
           } catch (e) {
-            // Skip rather than risk breaking the program on an edge case.
           }
         });
       },
     });
-
-    // Babel's scope.rename does not always flip `shorthand` off when a
-    // destructured/object-literal shorthand property's bound name changes.
     traverse(ast, {
       ObjectProperty: function (path) {
         var node = path.node;
@@ -109,10 +86,6 @@
       },
     });
   }
-
-  // ---------------------------------------------------------------------
-  // Pass: string transformation (escape / array / array-rotate+cipher)
-  // ---------------------------------------------------------------------
   function toHexEscaped(value) {
     var out = '"';
     for (var i = 0; i < value.length; i++) {
@@ -198,8 +171,6 @@
       ast.program.body.unshift(arrayDecl);
       return;
     }
-
-    // array-rotate: XOR cipher layer + runtime rotation the decoder compensates for.
     var key = randomInt(1, 250);
     var offset = randomInt(1, Math.max(1, literals.length - 1));
     var ciphered = literals.map(function (s) { return xorCipher(s, key); });
@@ -279,10 +250,6 @@
     ast.program.body.unshift(rotatorFn);
     ast.program.body.unshift(arrDecl);
   }
-
-  // ---------------------------------------------------------------------
-  // Pass: dead-code injection (opaque, always-false branches)
-  // ---------------------------------------------------------------------
   function buildFalseCondition() {
     var variants = [
       function () { return t.binaryExpression('===', t.numericLiteral(1), t.numericLiteral(2)); },
@@ -322,10 +289,6 @@
       },
     });
   }
-
-  // ---------------------------------------------------------------------
-  // Pass: control-flow flattening (safe subset: straight-line blocks only)
-  // ---------------------------------------------------------------------
   function isFlattenable(stmt) {
     return t.isExpressionStatement(stmt) || t.isVariableDeclaration(stmt) || t.isReturnStatement(stmt);
   }
@@ -369,11 +332,6 @@
         var cases = order.map(function (originalIndex) {
           var originalStmt = body[originalIndex];
           var isLast = originalIndex === n - 1;
-          // `let`/`const` are block-scoped, and the switch lives inside a
-          // `while (true)` loop: each iteration re-enters that block and
-          // resets lexical bindings to the temporal dead zone. `var` is
-          // hoisted once to the function scope, so it survives iterations;
-          // every name is already unique thanks to the renaming pass.
           var stmt =
             t.isVariableDeclaration(originalStmt) && originalStmt.kind !== 'var'
               ? t.variableDeclaration('var', originalStmt.declarations)
@@ -408,10 +366,6 @@
       },
     });
   }
-
-  // ---------------------------------------------------------------------
-  // Level presets & orchestration
-  // ---------------------------------------------------------------------
   var LEVEL_LABELS = { simple: 'Simple', difficult: 'Difficult', intense: 'Intense', nouns: 'Nouns' };
   var LEVEL_ORDER = ['simple', 'difficult', 'intense', 'nouns'];
 
@@ -525,3 +479,4 @@
     ObfuscationError: ObfuscationError,
   };
 })(window);
+
