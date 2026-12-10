@@ -32,7 +32,7 @@ button { font-family: inherit; }
 
 .app-shell { display: flex; flex-direction: column; height: 100%; }
 
-/* ---------- Nav ---------- */
+
 .topnav {
   display: flex;
   align-items: center;
@@ -57,7 +57,7 @@ button { font-family: inherit; }
 main.page { flex: 1; min-height: 0; overflow: auto; }
 .tab-panel[hidden] { display: none; }
 
-/* ---------- Obfuscator layout ---------- */
+
 .obfuscator-page { display: flex; flex-direction: column; height: 100%; padding: 20px 24px; gap: 16px; }
 .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .toolbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -90,7 +90,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
   color: var(--text-faint); font-size: 13px; pointer-events: none; z-index: 1;
 }
 
-/* ---------- Buttons ---------- */
+
 .btn {
   display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm);
   border: 1px solid var(--border); background: var(--bg-elevated-2); color: var(--text);
@@ -103,7 +103,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .btn-primary:hover:not(:disabled) { background: #7c4ded; }
 .btn-sm { font-size: 12px; padding: 5px 9px; }
 
-/* ---------- Level selector ---------- */
+
 .level-selector { display: flex; gap: 6px; background: var(--bg-elevated-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; }
 .level-option {
   background: transparent; border: none; color: var(--text-muted);
@@ -113,7 +113,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .level-option:hover { color: var(--text); }
 .level-option.active { background: var(--accent); color: #fff; }
 
-/* ---------- Advanced settings ---------- */
+
 .advanced-settings { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); }
 .advanced-settings summary {
   cursor: pointer; list-style: none; padding: 10px 14px; font-size: 13px; font-weight: 500;
@@ -141,7 +141,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .switch input:checked + .slider::before { transform: translateX(16px); background: var(--accent); }
 .switch input:disabled + .slider { opacity: 0.4; cursor: not-allowed; }
 
-/* ---------- Status / notifications ---------- */
+
 .size-chip { background: var(--bg-elevated-2); border: 1px solid var(--border); border-radius: 5px; padding: 3px 8px; font-family: var(--mono); font-size: 11.5px; }
 .toast-stack { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 100; }
 .toast {
@@ -166,7 +166,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .log-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #c4b5fd); transition: width .3s ease; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-/* ---------- About page ---------- */
+
 .about-page, .settings-page { max-width: 680px; margin: 0 auto; padding: 48px 24px 64px; }
 .about-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .about-hero h1 { font-size: 24px; margin: 0; }
@@ -182,7 +182,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .kv-row:last-child { border-bottom: none; }
 .kv-row span:first-child { color: var(--text-muted); }
 
-/* ---------- Settings page ---------- */
+
 .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-soft); gap: 16px; }
 .settings-row:last-child { border-bottom: none; }
 .settings-row label { font-size: 13.5px; color: var(--text); }
@@ -193,7 +193,7 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 }
 .settings-control input[type="range"] { width: 160px; accent-color: var(--accent); }
 
-/* ---------- CodeMirror theme (brand-matched) ---------- */
+
 .CodeMirror {
   font-family: var(--mono);
   height: 100%;
