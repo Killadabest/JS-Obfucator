@@ -27,6 +27,7 @@ body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
+body.log-open > .app-shell { filter: blur(7px); transform: scale(.995); transition: filter .2s ease, transform .2s ease; }
 button { font-family: inherit; }
 
 .app-shell { display: flex; flex-direction: column; height: 100%; }
@@ -151,6 +152,19 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .toast.success { border-color: var(--success); color: var(--success); }
 .toast.error { border-color: var(--error); color: var(--error); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.log-backdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(5, 4, 10, .58); backdrop-filter: blur(10px); }
+.log-backdrop[hidden] { display: none; }
+.log-modal { width: min(620px, 100%); background: linear-gradient(145deg, #171320, #0f0d16); border: 1px solid rgba(167,139,250,.42); border-radius: 18px; box-shadow: 0 24px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(139,92,246,.08); overflow: hidden; animation: modal-in .22s ease; }
+.log-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px 18px; border-bottom: 1px solid var(--border); }
+.log-header h2 { margin: 4px 0 0; font-size: 19px; letter-spacing: -.02em; }
+.eyebrow { color: var(--accent-soft); font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.log-status { color: var(--success); border: 1px solid rgba(52,211,153,.3); background: rgba(52,211,153,.08); border-radius: 999px; padding: 5px 9px; font: 600 11px var(--mono); }
+.log-console { height: 260px; overflow: auto; padding: 18px 24px; font: 12px/1.8 var(--mono); color: #c9c1df; }
+.log-line { white-space: pre-wrap; }
+.log-line::before { content: '› '; color: var(--accent-soft); }
+.log-progress { height: 3px; background: rgba(255,255,255,.06); }
+.log-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #c4b5fd); transition: width .3s ease; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 /* ---------- About page ---------- */
 .about-page, .settings-page { max-width: 680px; margin: 0 auto; padding: 48px 24px 64px; }
@@ -205,3 +219,4 @@ main.page { flex: 1; min-height: 0; overflow: auto; }
 .cm-meta { color: var(--text-muted); }
 .cm-tag { color: #f07178; }
 .cm-attribute { color: #ffcb6b; }
+
