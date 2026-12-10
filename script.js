@@ -247,6 +247,29 @@
     });
   }
 
+  function toStringPreview(value) {
+    return '"' + value.split('').map(function (ch) {
+      var code = ch.charCodeAt(0);
+      return code < 32 || code > 126 ? '\\u' + code.toString(16).padStart(4, '0') : ch;
+    }).join('') + '"';
+  }
+
+  async function animateStringTransforms(source) {
+    var matches = source.match(/(['"`])(?:\\.|(?!\\1).)*?\\1/g) || [];
+    var strings = matches.slice(0, 8);
+    if (!strings.length) {
+      await typeLog('No string literals found — continuing with syntax transforms');
+      return;
+    }
+    for (var i = 0; i < strings.length; i++) {
+      var original = strings[i].slice(1, -1);
+      await typeLog('string[' + (i + 1) + '] ' + toStringPreview(original));
+      await typeLog('string[' + (i + 1) + '] → ' + toStringPreview(original).replace(/./g, function (ch, index) {
+        return index % 3 === 0 && ch !== '"' ? '·' : ch;
+      }));
+    }
+  }
+
   async function runLog(source) {
     document.body.classList.add('log-open');
     logBackdrop.hidden = false;
@@ -258,6 +281,7 @@
     await typeLog('Parsing JavaScript syntax tree');
     logProgress.style.width = '42%';
     await typeLog('Renaming identifiers and protecting strings');
+    await animateStringTransforms(source);
     logProgress.style.width = '64%';
     await typeLog('Injecting selected transformations');
     logProgress.style.width = '82%';
